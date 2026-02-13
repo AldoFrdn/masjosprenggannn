@@ -289,6 +289,10 @@
 }
 .bi-drop-success{ background:#dcfce7; border-color:#22c55e; }
 .bi-drop-error  { background:#fee2e2; border-color:#ef4444; }
+.bi-drop-bin--disabled{
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 
 /* ===== Mobile Touch-Friendly ===== */
 @media (max-width: 768px) {

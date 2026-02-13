@@ -129,25 +129,25 @@ export default function Biopori() {
     }
   }
 
-  // Handler untuk mobile: tap item untuk select
+  // Handler untuk mobile: tap item untuk select (opsional, untuk visual feedback)
   function onSelectItem(e) {
-    e.preventDefault();
-    e.stopPropagation();
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     if (currentWaste && !ddResult) {
       setSelectedItem(currentWaste);
     }
   }
 
-  // Handler untuk mobile: tap bin untuk drop item yang sudah di-select
+  // Handler untuk mobile: tap bin untuk drop item
   function onTapBin(binType, e) {
     if (e) {
       e.preventDefault();
       e.stopPropagation();
     }
-    if (selectedItem && currentWaste && selectedItem.id === currentWaste.id) {
-      onDropTo(binType);
-    } else if (!selectedItem && currentWaste) {
-      // Jika belum ada yang dipilih, langsung drop (untuk drag and drop desktop)
+    // Langsung drop jika ada currentWaste dan belum ada hasil
+    if (currentWaste && !ddResult) {
       onDropTo(binType);
     }
   }
@@ -282,9 +282,12 @@ export default function Biopori() {
                   <div
                     ref={dragItemRef}
                     draggable
-                    onDragStart={(e) => e.dataTransfer.setData("text/plain", currentWaste.type)}
-                    onClick={onSelectItem}
-                    onTouchStart={onSelectItem}
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData("text/plain", currentWaste.type);
+                      setSelectedItem(null); // Reset selection saat drag
+                    }}
+                    onClick={(e) => onSelectItem(e)}
+                    onTouchEnd={(e) => onSelectItem(e)}
                     className={`bi-drag-item ${selectedItem && selectedItem.id === currentWaste.id ? "bi-drag-item--selected" : ""}`}
                     aria-label={`Seret atau ketuk ${currentWaste.name}`}
                   >
@@ -304,15 +307,17 @@ export default function Biopori() {
                     title="Organik" 
                     ddResult={ddResult} 
                     onDrop={() => onDropTo("organik")}
-                    onTap={() => onTapBin("organik")}
+                    onTap={(e) => onTapBin("organik", e)}
                     isSelected={selectedItem && selectedItem.id === currentWaste?.id}
+                    disabled={!!ddResult}
                   />
                   <DropBin 
                     title="Anorganik" 
                     ddResult={ddResult} 
                     onDrop={() => onDropTo("anorganik")}
-                    onTap={() => onTapBin("anorganik")}
+                    onTap={(e) => onTapBin("anorganik", e)}
                     isSelected={selectedItem && selectedItem.id === currentWaste?.id}
+                    disabled={!!ddResult}
                   />
                 </div>
 
@@ -370,20 +375,46 @@ export default function Biopori() {
 }
 
 /* Sub-komponen */
-function DropBin({ title, ddResult, onDrop, onTap, isSelected }) {
+function DropBin({ title, ddResult, onDrop, onTap, isSelected, disabled }) {
+  const handleClick = (e) => {
+    if (disabled) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (onTap) {
+      onTap(e);
+    }
+  };
+
+  const handleTouch = (e) => {
+    if (disabled) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (onTap) {
+      onTap(e);
+    }
+  };
+
   return (
     <div
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => { e.preventDefault(); onDrop(); }}
-      onClick={onTap}
-      onTouchStart={onTap}
-      className={`bi-drop-bin ${ddResult ? (ddResult === "benar" ? "bi-drop-success" : "bi-drop-error") : ""} ${isSelected ? "bi-drop-bin--ready" : ""}`}
+      onDragOver={(e) => {
+        if (!disabled) e.preventDefault();
+      }}
+      onDrop={(e) => { 
+        if (disabled) return;
+        e.preventDefault(); 
+        e.stopPropagation();
+        if (onDrop) onDrop(); 
+      }}
+      onClick={handleClick}
+      onTouchEnd={handleTouch}
+      className={`bi-drop-bin ${ddResult ? (ddResult === "benar" ? "bi-drop-success" : "bi-drop-error") : ""} ${isSelected ? "bi-drop-bin--ready" : ""} ${disabled ? "bi-drop-bin--disabled" : ""}`}
       aria-label={`Drop atau ketuk untuk ${title}`}
+      style={{ pointerEvents: disabled ? 'none' : 'auto' }}
     >
       <div>
         <div className="bi-fs18 bi-mb6">🗑️ {title}</div>
         <small className="bi-text-647">
-          {isSelected ? "(Ketuk untuk letakkan)" : "(Seret atau ketuk item di atas)"}
+          {disabled ? "(Sudah dipilih)" : isSelected ? "(Ketuk untuk letakkan)" : "(Ketuk untuk letakkan item)"}
         </small>
       </div>
     </div>
