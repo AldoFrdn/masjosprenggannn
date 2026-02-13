@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  base: "/masjos-web/",
+  base: "/", // Vercel tidak perlu base path
   // Optimasi untuk mempercepat startup
   server: {
     warmup: {
