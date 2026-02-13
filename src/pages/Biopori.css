@@ -237,8 +237,27 @@
   text-align:center;
   font-weight:700;
   background:#fff;
+  cursor:grab;
+  transition: all 0.2s ease;
+  touch-action: manipulation; /* Mencegah delay di mobile */
+  -webkit-tap-highlight-color: transparent;
+}
+.bi-drag-item:active{
+  cursor:grabbing;
+  transform: scale(0.98);
+}
+.bi-drag-item--selected{
+  border:2px solid #3b82f6;
+  background:#eff6ff;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 .bi-drag-img{ max-width:180px; display:block; margin:0 auto 8px; }
+.bi-drag-hint{
+  margin-top:8px;
+  font-size:14px;
+  color:#3b82f6;
+  font-weight:600;
+}
 
 .bi-bins{
   display:grid;
@@ -255,10 +274,46 @@
   display:grid; place-items:center;
   text-align:center;
   font-weight:700;
-  transition: background 120ms ease;
+  transition: all 0.2s ease;
+  cursor:pointer;
+  touch-action: manipulation; /* Mencegah delay di mobile */
+  -webkit-tap-highlight-color: transparent;
 }
-.bi-drop-success{ background:#dcfce7; }
-.bi-drop-error  { background:#fee2e2; }
+.bi-drop-bin:active{
+  transform: scale(0.98);
+}
+.bi-drop-bin--ready{
+  border:2px solid #3b82f6;
+  background:#eff6ff;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+}
+.bi-drop-success{ background:#dcfce7; border-color:#22c55e; }
+.bi-drop-error  { background:#fee2e2; border-color:#ef4444; }
+
+/* ===== Mobile Touch-Friendly ===== */
+@media (max-width: 768px) {
+  .bi-drag-item{
+    min-width: auto;
+    width: 100%;
+    max-width: 300px;
+    padding: 20px;
+    font-size: 16px;
+  }
+  .bi-drag-img{
+    max-width: 150px;
+  }
+  .bi-bins{
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .bi-drop-bin{
+    min-height: 140px;
+    padding: 20px;
+  }
+  .bi-drag-hint{
+    font-size: 13px;
+  }
+}
 
 /* ===== Page fade-in khusus Biopori (opsional) ===== */
 .bi-enter{
