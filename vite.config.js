@@ -1,0 +1,17 @@
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  base: "/masjos-web/",
+  // Optimasi untuk mempercepat startup
+  server: {
+    warmup: {
+      clientFiles: ['./src/pages/*.jsx', './src/components/*.jsx']
+    }
+  },
+  optimizeDeps: {
+    include: ['react', 'react-dom', 'react-router-dom']
+  }
+})
